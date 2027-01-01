@@ -1,0 +1,38 @@
+# Home Assistant add-on manifest. The Supervisor pulls the prebuilt image
+# ghcr.io/jeremy8883/garmin-mcp:<version> (built by .github/workflows/image.yml);
+# nothing is built on the device.
+#
+# To release: bump `version` here, push to master, wait for the "Build image"
+# workflow to go green, then update the add-on in Home Assistant.
+name: Garmin MCP
+version: "1.0.0"
+slug: garmin_mcp
+description: Read-only access to your own Garmin data for AI agents
+url: https://github.com/jeremy8883/garmin-mcp
+arch:
+  - aarch64
+  - amd64
+image: ghcr.io/jeremy8883/garmin-mcp
+# The image has its own init (tini).
+init: false
+startup: application
+boot: auto
+# Exposed on the host so the Cloudflared add-on can reach it (http://homeassistant:8788).
+ports:
+  8080/tcp: 8788
+ports_description:
+  8080/tcp: MCP server (point the Cloudflare tunnel here)
+# Each option becomes the upper-case environment variable of the same name. The first three are
+# required; they default to "" so they show in the Configuration tab (the server refuses to start
+# until they're set). public_url is `str` because Home Assistant rejects "" for `url`; the server
+# validates it on startup.
+options:
+  public_url: ""
+  oauth_password: ""
+  garmin_api_key: ""
+  log_level: info
+schema:
+  public_url: str
+  oauth_password: password
+  garmin_api_key: password
+  log_level: list(fatal|error|warn|info|debug|trace|silent)

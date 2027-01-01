@@ -1,0 +1,5 @@
+# Lets Home Assistant use this GitHub repo as an add-on repository.
+# Settings → Apps → App store → ⋮ → Repositories → add https://github.com/jeremy8883/garmin-mcp
+name: Garmin MCP
+url: https://github.com/jeremy8883/garmin-mcp
+maintainer: jeremy8883

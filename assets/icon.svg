@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <!-- watch -->
+  <rect x="186" y="62" width="140" height="388" rx="36" fill="#99f6e4"/>
+  <circle cx="256" cy="256" r="146" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="118" fill="#134e4a"/>
+  <!-- pulse -->
+  <polyline points="160,262 212,262 236,204 272,316 296,262 352,262" fill="none" stroke="#5eead4" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
