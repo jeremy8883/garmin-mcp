@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <rect width="512" height="512" rx="112" fill="#007cc3"/>
   <!-- watch -->
-  <rect x="186" y="62" width="140" height="388" rx="36" fill="#99f6e4"/>
-  <circle cx="256" cy="256" r="146" fill="#ffffff"/>
-  <circle cx="256" cy="256" r="118" fill="#134e4a"/>
+  <rect x="162" y="82" width="140" height="376" rx="36" fill="#b3dcf2"/>
+  <circle cx="232" cy="270" r="142" fill="#ffffff"/>
+  <circle cx="232" cy="270" r="114" fill="#111820"/>
   <!-- pulse -->
-  <polyline points="160,262 212,262 236,204 272,316 296,262 352,262" fill="none" stroke="#5eead4" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="140,276 190,276 213,220 248,328 271,276 324,276" fill="none" stroke="#35b4f2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- AI sparkle -->
+  <path d="M402 42 Q411 113 482 122 Q411 131 402 202 Q393 131 322 122 Q393 113 402 42Z" fill="#ffffff"/>
 </svg>
