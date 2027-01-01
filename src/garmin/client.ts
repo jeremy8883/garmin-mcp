@@ -6,6 +6,8 @@ import { log } from '../log.ts';
  * Spec: https://developer.garmin.com/gc-developer-program/personal/swagger-docs/
  */
 const TOKEN_PATH = '/personalapitoken-service/personal-api/personal-api-key/token';
+/** Where the user creates a Personal API key. */
+export const GARMIN_KEY_PAGE = 'https://connect.garmin.com/app/settings/personalApiToken';
 /** Same margin as Garmin's own Python client. */
 const REFRESH_MARGIN_MS = 60 * 60 * 1000;
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -87,7 +89,7 @@ export class GarminClient {
       log.error({ status: res.status }, 'garmin rejected the API key');
       throw new GarminError(
         'Garmin rejected the API key; it has probably expired or been deleted. The user needs to create a new one at ' +
-          'https://connect.garmin.com/app/settings/personalApiToken and update GARMIN_API_KEY on the server.',
+          `${GARMIN_KEY_PAGE}, save it as the server's garmin_api_key setting, and restart the server.`,
         res.status,
       );
     }

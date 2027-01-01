@@ -45,6 +45,12 @@ describe('auth middleware', () => {
     expect(res.headers.get('x-powered-by')).toBeNull();
   });
 
+  it("links to Garmin's key page for Home Assistant's web UI button", async () => {
+    const res = await fetch(base + '/garmin-key', { redirect: 'manual' });
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('https://connect.garmin.com/app/settings/personalApiToken');
+  });
+
   it('rejects requests with no credentials and says where to sign in', async () => {
     const res = await post('/mcp');
     expect(res.status).toBe(401);

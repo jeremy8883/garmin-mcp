@@ -8,6 +8,7 @@ import { sendHtml, type SqliteOAuthProvider } from './oauth/provider.ts';
 import { renderExpiredPage } from './oauth/page.ts';
 import { TokenBucketLimiter, rateLimit } from './ratelimit.ts';
 import { log, logContext } from './log.ts';
+import { GARMIN_KEY_PAGE } from './garmin/client.ts';
 import type { Scope } from './scopes.ts';
 
 export interface AppOptions {
@@ -50,6 +51,11 @@ export function createApp(opts: AppOptions): Express {
   // Unauthenticated liveness probe. Deliberately reveals nothing about the service.
   app.get('/healthz', (_req, res) => {
     res.json({ ok: true });
+  });
+
+  // Home Assistant's "Open web UI" button points here, so replacing an expired key is one click away.
+  app.get('/garmin-key', (_req, res) => {
+    res.redirect(302, GARMIN_KEY_PAGE);
   });
 
   const { provider, publicUrl } = opts.oauth;

@@ -4,7 +4,7 @@ Gives AI agents read-only access to the parts of your Garmin data you choose. Fu
 
 ## Setup
 
-1. Create a Garmin API key at https://connect.garmin.com/app/settings/personalApiToken. It's shown only once.
+1. Create a Garmin API key at [Garmin Connect → Personal API key](https://connect.garmin.com/app/settings/personalApiToken). It's shown only once.
 2. In the **Configuration** tab, set:
    - `public_url`: the HTTPS address your tunnel serves this add-on on, e.g. `https://garmin.example.com`
    - `oauth_password`: a password (12+ characters) you'll type when connecting an agent
@@ -17,6 +17,6 @@ Gives AI agents read-only access to the parts of your Garmin data you choose. Fu
 
 - Nothing is ticked by default. **Location** is its own box: leave it unticked and GPS coordinates, place names, altitude, and activity titles and notes never leave this add-on.
 - To change what an agent can see, disconnect and reconnect it.
-- Garmin keys last at most a year. When yours expires, create a new one, update `garmin_api_key` and restart the add-on.
+- Garmin keys last at most a year, and Garmin emails you about a week before yours expires. To replace it: click **Open web UI** on the **Info** tab (it goes straight to [Garmin's key page](https://connect.garmin.com/app/settings/personalApiToken)), create a key, paste it into `garmin_api_key` and restart the add-on. Connected agents stay connected.
 - Changing `oauth_password` signs out every connected agent.
 - Your Garmin data isn't stored. The add-on's data folder only holds sign-ins.

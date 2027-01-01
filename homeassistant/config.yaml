@@ -5,7 +5,7 @@
 # To release: bump `version` here, push to master, wait for the "Build image"
 # workflow to go green, then update the add-on in Home Assistant.
 name: Garmin MCP
-version: "1.0.0"
+version: "1.0.1"
 slug: garmin_mcp
 description: Read-only access to your own Garmin data for AI agents
 url: https://github.com/jeremy8883/garmin-mcp
@@ -17,6 +17,8 @@ image: ghcr.io/jeremy8883/garmin-mcp
 init: false
 startup: application
 boot: auto
+# "Open web UI" on the add-on page: a shortcut to Garmin's create-a-key page, for when the key expires.
+webui: http://[HOST]:[PORT:8080]/garmin-key
 # Exposed on the host so the Cloudflared add-on can reach it (http://homeassistant:8788).
 ports:
   8080/tcp: 8788

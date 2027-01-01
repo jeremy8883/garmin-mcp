@@ -1,0 +1,14 @@
+configuration:
+  public_url:
+    name: Public URL
+    description: The HTTPS address your tunnel serves this add-on on, e.g. https://garmin.example.com
+  oauth_password:
+    name: Sign-in password
+    description: At least 12 characters. You type it when connecting an agent. Changing it signs out every agent.
+  garmin_api_key:
+    name: Garmin API key
+    description: >-
+      Create one at https://connect.garmin.com/app/settings/personalApiToken (lasts up to a year, shown only once).
+      When it expires, paste a new one here and restart.
+  log_level:
+    name: Log level
