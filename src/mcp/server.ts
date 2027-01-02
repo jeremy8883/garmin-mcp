@@ -76,7 +76,7 @@ export function createMcpServer(garmin: GarminClient, scopes: ReadonlySet<Scope>
     {
       instructions:
         "Read-only access to the user's own Garmin data. For a daily check-in start with get_daily_briefing; for trends and schedules use the range tools. " +
-        'All times are local to the user. Missing fields mean Garmin has no data, or the user does not share it. ' +
+        'All times are local to the user. Durations are h:mm:ss. Missing fields mean Garmin has no data, or the user does not share it. ' +
         `The user shares: ${names(all.filter((s) => scopes.has(s)))}. Not shared: ${names(all.filter((s) => !scopes.has(s)))}. ` +
         'Respect that choice; to change it they have to reconnect this server and tick different boxes.',
     },

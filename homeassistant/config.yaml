@@ -5,7 +5,7 @@
 # To release: bump `version` here, push to master, wait for the "Build image"
 # workflow to go green, then update the add-on in Home Assistant.
 name: Garmin MCP
-version: "1.0.1"
+version: "1.0.2"
 slug: garmin_mcp
 description: Read-only access to your own Garmin data for AI agents
 url: https://github.com/jeremy8883/garmin-mcp

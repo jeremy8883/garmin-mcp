@@ -4,6 +4,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { passwordLogin } from '../scripts/oauthLogin.ts';
 import { loadConfig } from '../src/config.ts';
 import { buildRuntime } from '../src/runtime.ts';
+import { projectActivityListItem } from '../src/garmin/project.ts';
 import { SCOPES, type Scope } from '../src/scopes.ts';
 import { fakeGarmin } from './fakeGarmin.ts';
 import { ENV, OAUTH_PASSWORD, listen, tempDir } from './helpers.ts';
@@ -112,10 +113,10 @@ describe('tool output', () => {
     expect(night).toMatchObject({
       asleep_local: '2026-12-31T22:45',
       awake_local: '2027-01-01T06:15',
-      sleep_minutes: 420,
+      sleep_duration: '7:00:00',
       recommended_bedtime: ['22:00', '22:30'],
       usual_sleep_window: ['22:45', '06:30'],
-      naps: [{ start_local: '2027-01-01T14:00', minutes: 20 }],
+      naps: [{ start_local: '2027-01-01T14:00', duration: '0:20:00' }],
     });
   });
 
@@ -127,8 +128,16 @@ describe('tool output', () => {
   it('shows pace and heart rate for a run', async () => {
     const { call } = await connect(['activities', 'heart']);
     expect(JSON.parse((await call('list_activities', day)).text).activities[0]).toMatchObject({
-      activity_id: 123, type: 'running', start_local: '2027-01-01T06:30', duration_minutes: 30, avg_pace: '6:00 /km', avg_heart_rate: 151, minutes_in_hr_zone: { z2: 10 },
+      activity_id: 123, type: 'running', start_local: '2027-01-01T06:30', duration: '0:30:00', avg_pace: '6:00 /km', avg_heart_rate: 151, time_in_hr_zone: { z2: '0:10:00' },
     });
+  });
+
+  it('keeps durations exact to the second', () => {
+    const run = (duration: number) => projectActivityListItem({ duration }, new Set<Scope>(['activities'])).duration;
+    expect(run(2400.931884765625)).toBe('0:40:01');
+    expect(run(1967)).toBe('0:32:47');
+    expect(run(3599.6)).toBe('1:00:00');
+    expect(run(36_005)).toBe('10:00:05');
   });
 
   it('converts weights sent in grams', async () => {

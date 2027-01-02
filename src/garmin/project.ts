@@ -20,8 +20,14 @@ const rows = (v: unknown): unknown[][] => (Array.isArray(v) ? v.filter((r): r is
 const num = (v: unknown, digits = 1): number | undefined =>
   typeof v === 'number' && Number.isFinite(v) ? Number(v.toFixed(digits)) : undefined;
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
-const mins = (seconds: unknown) => (typeof seconds === 'number' ? num(seconds / 60) : undefined);
-const msMins = (ms: unknown) => (typeof ms === 'number' ? num(ms / 60_000) : undefined);
+/** Seconds → "h:mm:ss", to the nearest second. Always three parts, so it can't be misread as h:mm or mm:ss. */
+const hms = (seconds: unknown): string | undefined => {
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return undefined;
+  const t = Math.round(seconds);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}`;
+};
+const msHms = (ms: unknown) => (typeof ms === 'number' ? hms(ms / 1000) : undefined);
 /** Documented as kilograms, but Garmin has historically sent grams. Nobody weighs over 1000 kg. */
 const kg = (v: unknown) => (typeof v === 'number' ? num(v > 1000 ? v / 1000 : v, 2) : undefined);
 
@@ -85,18 +91,18 @@ export function projectSleep(raw: unknown, scopes: Scopes) {
     date: str(s.calendarDate),
     asleep_local: local(s.sleepStartTimestampLocal),
     awake_local: local(s.sleepEndTimestampLocal),
-    sleep_minutes: mins(s.sleepTimeSeconds),
-    deep_minutes: mins(s.deepSleepSeconds),
-    light_minutes: mins(s.lightSleepSeconds),
-    rem_minutes: mins(s.remSleepSeconds),
-    awake_minutes: mins(s.awakeSleepSeconds),
+    sleep_duration: hms(s.sleepTimeSeconds),
+    deep_duration: hms(s.deepSleepSeconds),
+    light_duration: hms(s.lightSleepSeconds),
+    rem_duration: hms(s.remSleepSeconds),
+    awake_duration: hms(s.awakeSleepSeconds),
     awake_count: num(s.awakeCount),
     scores: Object.fromEntries(scores.map(([k, v]) => [k, { value: num(obj(v).value), rating: str(obj(v).qualifierKey) }])),
     sleep_need_minutes: num(need.actual),
     recommended_bedtime: compact([clock(need.recommendedBedtimeStartMins), clock(need.recommendedBedtimeEndMins)]),
     usual_sleep_window: compact([clock(align.optimalSleepWindowStartMins), clock(align.optimalSleepWindowEndMins)]),
     alignment: str(align.status),
-    nap_minutes: mins(s.napTimeSeconds),
+    nap_duration: hms(s.napTimeSeconds),
     naps: list(s.dailyNapDTOS).map((n) => {
       const offset = (v: unknown) => (typeof v === 'number' ? v * 60_000 : undefined);
       const start = offset(n.napStartTimeOffset);
@@ -104,7 +110,7 @@ export function projectSleep(raw: unknown, scopes: Scopes) {
       return {
         start_local: start === undefined ? undefined : shift(n.napStartTimestampGMT, start),
         end_local: end === undefined ? undefined : shift(n.napEndTimestampGMT, end),
-        minutes: mins(n.napTimeSec),
+        duration: hms(n.napTimeSec),
       };
     }),
     ...when('heart', () => ({
@@ -142,10 +148,10 @@ export function projectDaily(raw: unknown, scopes: Scopes) {
       stress: {
         avg: num(stress.avgLevel),
         max: num(stress.maxLevel),
-        rest_minutes: msMins(stress.restDurationInMillis),
-        low_minutes: msMins(stress.lowStressDurationInMillis),
-        medium_minutes: msMins(stress.mediumStressDurationInMillis),
-        high_minutes: msMins(stress.highStressDurationInMillis),
+        rest_duration: msHms(stress.restDurationInMillis),
+        low_duration: msHms(stress.lowStressDurationInMillis),
+        medium_duration: msHms(stress.mediumStressDurationInMillis),
+        high_duration: msHms(stress.highStressDurationInMillis),
       },
       body_battery: {
         highest: num(bb.maxValue),
@@ -163,7 +169,7 @@ export function projectDaily(raw: unknown, scopes: Scopes) {
           .map((e) => ({
             type: str(e.eventType),
             start_local: local(e.eventStartTimeLocal),
-            minutes: msMins(e.durationInMillis),
+            duration: msHms(e.durationInMillis),
             impact: num(e.bodyBatteryImpact),
           })),
       },
@@ -253,9 +259,9 @@ function measurements(m: Raw, type: string | undefined, scopes: Scopes) {
   const when = gate(scopes);
   return {
     start_local: local(m.startTimeLocal),
-    duration_minutes: mins(m.duration),
-    moving_minutes: mins(m.movingDuration),
-    elapsed_minutes: mins(m.elapsedDuration),
+    duration: hms(m.duration),
+    moving_duration: hms(m.movingDuration),
+    elapsed_duration: hms(m.elapsedDuration),
     distance_m: num(m.distance),
     avg_speed_mps: num(m.averageSpeed, 2),
     max_speed_mps: num(m.maxSpeed, 2),
@@ -282,8 +288,8 @@ function measurements(m: Raw, type: string | undefined, scopes: Scopes) {
       max_heart_rate: num(m.maxHR),
       min_heart_rate: num(m.minHR),
       recovery_heart_rate: num(m.recoveryHeartRate),
-      minutes_in_hr_zone: compact(
-        Object.fromEntries([1, 2, 3, 4, 5].map((z) => [`z${z}`, mins(m[`hrTimeInZone_${z}`])])),
+      time_in_hr_zone: compact(
+        Object.fromEntries([1, 2, 3, 4, 5].map((z) => [`z${z}`, hms(m[`hrTimeInZone_${z}`])])),
       ),
       avg_respiration: num(m.avgRespirationRate),
     })),
